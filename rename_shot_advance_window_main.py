@@ -11,6 +11,7 @@ from rename_shot_advance_pyflame_label import PyFlameLabel
 from rename_shot_advance_pyflame_line_edit import PyFlameLineEdit
 from rename_shot_advance_pyflame_push_button import PyFlamePushButton
 from rename_shot_advance_pyflame_push_button_token import PyFlamePushButtonToken
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 from rename_shot_advance_pyflame_window_mixin import WindowMixin
 
 
@@ -37,8 +38,15 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
-    _WINDOW_X = 850
-    _WINDOW_Y = 240
+    # Measured from Rename Shot in Flame, with a row added for Skip Existing
+    _WINDOW_X = 845
+    _WINDOW_Y = 247
+    _MARGINS = (27, 49, 22, 34)  # left, top, right, bottom
+    _SPACING_X = 3
+    _SPACING_Y = 6
+    _SPACING_BUTTONS = 40  # above Cancel and Rename Shot
+    _WIDTH_BUTTON = 108
+    _WIDTH_LABEL = 81
 
     def __init__(
             self,
@@ -58,6 +66,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         """
         super().__init__(parent=parent_widget)
         self.title_version = title_version
+        self.px = PyFlameScaler()
         self._labels = {}
         self._line_edits = {}
         self._buttons = {}
@@ -67,14 +76,16 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     def _init_labels(self) -> None:
         """Initialize all label widgets used in the window."""
-        self._labels['preview'] = PyFlameLabel('Preview', label_width=110)
+        self._labels['preview'] = PyFlameLabel(
+            'Preview', label_width=self._WIDTH_LABEL)
         self._labels['preview_text'] = PyFlameLabel('', 'background')
         # Otherwise a <token> can be taken for HTML and disappear
         self._labels['preview_text'].setTextFormat(QtCore.Qt.PlainText)
         # Otherwise a long name widens the window
         self._labels['preview_text'].setSizePolicy(
             QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
-        self._labels['pattern'] = PyFlameLabel('Pattern', label_width=110)
+        self._labels['pattern'] = PyFlameLabel(
+            'Pattern', label_width=self._WIDTH_LABEL)
 
     def _init_line_edits(self) -> None:
         """Initialize the pattern line edit."""
@@ -84,20 +95,37 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
         self._buttons['dynamic'] = PyFlamePushButton(
-            'Dynamic', False, button_width=110, button_max_width=110)
+            'Dynamic',
+            False,
+            button_width=self._WIDTH_BUTTON,
+            button_max_width=self._WIDTH_BUTTON,
+        )
         self._buttons['tokens'] = PyFlamePushButtonToken(
-            self._line_edits['pattern'], button_max_width=110)
+            self._line_edits['pattern'],
+            button_width=self._WIDTH_BUTTON,
+            button_max_width=self._WIDTH_BUTTON,
+        )
         self._buttons['skip_existing'] = PyFlamePushButton(
-            'Skip Existing', False, button_width=110, button_max_width=110)
+            'Skip Existing',
+            False,
+            button_width=self._WIDTH_BUTTON,
+            button_max_width=self._WIDTH_BUTTON,
+        )
         self._buttons['skip_existing'].clicked.connect(
             self._on_skip_existing_clicked)
 
         self._buttons['ok'] = PyFlameButton(
-            'Rename Shot', button_color='blue', button_width=110,
-            button_max_width=110)
+            'Rename Shot',
+            button_color='blue',
+            button_width=self._WIDTH_BUTTON,
+            button_max_width=self._WIDTH_BUTTON,
+        )
         self._buttons['ok'].clicked.connect(self._on_ok_clicked)
         self._buttons['cancel'] = PyFlameButton(
-            'Cancel', button_width=110, button_max_width=110)
+            'Cancel',
+            button_width=self._WIDTH_BUTTON,
+            button_max_width=self._WIDTH_BUTTON,
+        )
         self._buttons['cancel'].clicked.connect(self._on_cancel_clicked)
 
     def _on_skip_existing_clicked(self, checked: bool) -> None:
@@ -127,8 +155,8 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def _init_layouts(self) -> None:
         """Initialize and configure all layout managers for the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
-        self._layouts['grid'].setVerticalSpacing(10)
-        self._layouts['grid'].setHorizontalSpacing(10)
+        self._layouts['grid'].setVerticalSpacing(self.px(self._SPACING_Y))
+        self._layouts['grid'].setHorizontalSpacing(self.px(self._SPACING_X))
         self._layouts['grid'].addWidget(self._labels['preview'], 0, 0)
         self._layouts['grid'].addWidget(self._labels['preview_text'], 0, 1)
         self._layouts['grid'].addWidget(self._buttons['dynamic'], 0, 2)
@@ -138,22 +166,23 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         self._layouts['grid'].addWidget(self._buttons['skip_existing'], 2, 2)
 
         self._layouts['hbox'] = QtWidgets.QHBoxLayout()
-        self._layouts['hbox'].setSpacing(10)
+        self._layouts['hbox'].setSpacing(self.px(self._SPACING_X))
         self._layouts['hbox'].addStretch(1)
         self._layouts['hbox'].addWidget(self._buttons['cancel'])
         self._layouts['hbox'].addWidget(self._buttons['ok'])
 
         self._layouts['vbox'] = QtWidgets.QVBoxLayout()
-        self._layouts['vbox'].setContentsMargins(20, 20, 20, 20)
-        self._layouts['vbox'].addStretch(1)
+        self._layouts['vbox'].setContentsMargins(*map(self.px, self._MARGINS))
+        self._layouts['vbox'].setSpacing(0)
         self._layouts['vbox'].addLayout(self._layouts['grid'])
+        self._layouts['vbox'].addSpacing(self.px(self._SPACING_BUTTONS))
         self._layouts['vbox'].addStretch(1)
         self._layouts['vbox'].addLayout(self._layouts['hbox'])
 
     def _init_window(self) -> None:
         """Build and configure the complete window interface."""
-        self.setMinimumSize(self._WINDOW_X, self._WINDOW_Y)
-        self.setStyleSheet('background-color: #272727')
+        self.setMinimumSize(self.px(self._WINDOW_X), self.px(self._WINDOW_Y))
+        self.setStyleSheet('background-color: #242424')
         self.setWindowTitle(self.title_version)
 
         # Mac needs this to close the window

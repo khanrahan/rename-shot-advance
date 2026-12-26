@@ -1,9 +1,9 @@
 """PyFlame Button Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlameButton widget class for creating
@@ -19,6 +19,7 @@ Credits:
 from PySide6 import QtCore, QtWidgets
 
 from rename_shot_advance_pyflame_colors import PyFlameColors
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 
 
 class PyFlameButton(QtWidgets.QPushButton):
@@ -50,48 +51,6 @@ class PyFlameButton(QtWidgets.QPushButton):
     _DEFAULT_WIDTH = 150
     _DEFAULT_MAX_WIDTH = 150
 
-    # Stylesheet constants
-    _STYLESHEET_NORMAL = f"""
-        QPushButton {{
-            color: {PyFlameColors.TEXT_PRIMARY};
-            background-color: {PyFlameColors.BG_DARK};
-            border: none;
-            font: 14px 'Discreet'}}
-        QPushButton:hover {{
-            border: 1px solid {PyFlameColors.BORDER_HOVER}}}
-        QPushButton:pressed {{
-            color: {PyFlameColors.TEXT_HOVER};
-            background-color: {PyFlameColors.BG_PRESSED};
-            border: 1px solid {PyFlameColors.BORDER_HOVER}}}
-        QPushButton:disabled {{
-            color: {PyFlameColors.TEXT_DISABLED};
-            background-color: {PyFlameColors.BG_DARK};
-            border: none}}
-        QToolTip {{
-            color: {PyFlameColors.TEXT_TOOLTIP};
-            background-color: {PyFlameColors.BG_MEDIUM};
-            border: 10px solid {PyFlameColors.BG_MEDIUM}}}"""
-
-    _STYLESHEET_BLUE = f"""
-        QPushButton {{
-            color: {PyFlameColors.TEXT_BRIGHT};
-            background-color: {PyFlameColors.BG_BLUE};
-            border: none;
-            font: 12px 'Discreet'}}
-        QPushButton:hover {{
-            border: 1px solid {PyFlameColors.BORDER_HOVER}}}
-        QPushButton:pressed {{
-            color: {PyFlameColors.TEXT_HOVER};
-            border: 1px solid {PyFlameColors.BORDER_HOVER}}}
-        QPushButton:disabled {{
-            color: {PyFlameColors.TEXT_DISABLED};
-            background-color: {PyFlameColors.BG_DARK};
-            border: none}}
-        QToolTip {{
-            color: {PyFlameColors.TEXT_TOOLTIP};
-            background-color: {PyFlameColors.BG_MEDIUM};
-            border: 10px solid {PyFlameColors.BG_MEDIUM}}}"""
-
     def __init__(
             self,
             button_name: str,
@@ -110,8 +69,8 @@ class PyFlameButton(QtWidgets.QPushButton):
                 string.
             button_color: Style color for the button. Must be one of: 'normal'
                 or 'blue'. Defaults to 'normal'. The 'normal' style uses a grey
-                background, while 'blue' uses a blue background with slightly
-                different font size.
+                background, while 'blue' uses a blue background with
+                brighter text.
             button_width: Minimum width of the button in pixels. If None,
                 defaults to 150. Must be a positive integer.
             button_max_width: Maximum width of the button in pixels. If None,
@@ -129,6 +88,8 @@ class PyFlameButton(QtWidgets.QPushButton):
         """
         super().__init__()
 
+        self.px = PyFlameScaler()
+
         # Use default values if not provided
         if button_width is None:
             button_width = PyFlameButton._DEFAULT_WIDTH
@@ -144,13 +105,15 @@ class PyFlameButton(QtWidgets.QPushButton):
 
         # Stylesheet mapping for button colors
         self._stylesheets = {
-            'normal': PyFlameButton._STYLESHEET_NORMAL,
-            'blue': PyFlameButton._STYLESHEET_BLUE
+            'normal': self._stylesheet_normal(),
+            'blue': self._stylesheet_blue()
         }
 
         # Dimensions
-        self.setMinimumSize(QtCore.QSize(button_width, self._DEFAULT_HEIGHT))
-        self.setMaximumSize(QtCore.QSize(button_max_width, self._DEFAULT_HEIGHT))
+        self.setMinimumSize(
+            self.px(button_width), self.px(self._DEFAULT_HEIGHT))
+        self.setMaximumSize(
+            self.px(button_max_width), self.px(self._DEFAULT_HEIGHT))
 
         # Focus policy
         self.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -161,6 +124,51 @@ class PyFlameButton(QtWidgets.QPushButton):
         # Stylesheet
         self.setStyleSheet(
             self._stylesheets[button_color])
+
+    def _stylesheet_normal(self) -> str:
+        """Build the stylesheet of the normal style."""
+        return f"""
+            QPushButton {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_DARK};
+                border: none;
+                font: {self.px(13)}px 'Discreet'}}
+            QPushButton:hover {{
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
+            QPushButton:pressed {{
+                color: {PyFlameColors.TEXT_HOVER};
+                background-color: {PyFlameColors.BG_PRESSED};
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
+            QPushButton:disabled {{
+                color: {PyFlameColors.TEXT_DISABLED};
+                background-color: {PyFlameColors.BG_DARK};
+                border: none}}
+            QToolTip {{
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: {self.px(10)}px solid {PyFlameColors.BG_MEDIUM}}}"""
+
+    def _stylesheet_blue(self) -> str:
+        """Build the stylesheet of the blue style."""
+        return f"""
+            QPushButton {{
+                color: {PyFlameColors.TEXT_BRIGHT};
+                background-color: {PyFlameColors.BG_BLUE};
+                border: none;
+                font: {self.px(13)}px 'Discreet'}}
+            QPushButton:hover {{
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
+            QPushButton:pressed {{
+                color: {PyFlameColors.TEXT_HOVER};
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
+            QPushButton:disabled {{
+                color: {PyFlameColors.TEXT_DISABLED};
+                background-color: {PyFlameColors.BG_DARK};
+                border: none}}
+            QToolTip {{
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: {self.px(10)}px solid {PyFlameColors.BG_MEDIUM}}}"""
 
     def _check_button_name(self, button_name: str) -> None:
         """Validate button_name parameter.

@@ -18,6 +18,7 @@ import pytest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 QtCore = pytest.importorskip('PySide6.QtCore')
+QtGui = pytest.importorskip('PySide6.QtGui')
 QtWidgets = pytest.importorskip('PySide6.QtWidgets')
 
 MODULE = 'rename_shot_advance'
@@ -326,6 +327,22 @@ def test_one_failure_does_not_stop_the_rest(
     main._buttons['ok'].click()
     assert names(segments) == [None, 'x2', 'x3']
     assert dialogs == ['Segments Not Renamed']
+
+
+@pytest.mark.parametrize(('ratio', 'height'), [(1.0, 28), (2.0, 22)])
+def test_window_scales_with_the_monitor(
+        script: types.ModuleType, segments: list[FakeSegment],
+        monkeypatch: pytest.MonkeyPatch, ratio: float, height: int) -> None:
+    geometry = QtGui.QGuiApplication.primaryScreen().geometry
+    screen = types.SimpleNamespace(
+        devicePixelRatio=lambda: ratio, geometry=geometry)
+    monkeypatch.setattr(
+        QtGui.QGuiApplication, 'primaryScreen', staticmethod(lambda: screen))
+    main = open_window(script, tuple(segments))
+    widgets = [
+        *main._buttons.values(), *main._line_edits.values(),
+        *main._labels.values()]
+    assert {widget.height() for widget in widgets} == {height}
 
 
 def test_menu_scope(

@@ -1,9 +1,9 @@
 """PyFlame Label Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlameLabel widget class for creating
@@ -20,6 +20,7 @@ Credits:
 from PySide6 import QtCore, QtWidgets
 
 from rename_shot_advance_pyflame_colors import PyFlameColors
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 
 
 class PyFlameLabel(QtWidgets.QLabel):
@@ -47,31 +48,6 @@ class PyFlameLabel(QtWidgets.QLabel):
     _DEFAULT_WIDTH = 150
     _LABEL_TYPES = ('normal', 'underline', 'background')
     _MINIMUM_HEIGHT = 28
-
-    # Stylesheet constants
-    _STYLESHEET_NORMAL = f"""
-        QLabel {{
-            color: {PyFlameColors.TEXT_PRIMARY};
-            font: 14px 'Discreet'}}
-        QLabel:disabled {{
-            color: {PyFlameColors.TEXT_SECONDARY}}}"""
-
-    _STYLESHEET_UNDERLINE = f"""
-        QLabel {{
-            color: {PyFlameColors.TEXT_PRIMARY};
-            border-bottom: 1px inset {PyFlameColors.BORDER_LABEL};
-            font: 14px 'Discreet'}}
-        QLabel:disabled {{
-            color: {PyFlameColors.TEXT_SECONDARY}}}"""
-
-    _STYLESHEET_BACKGROUND = f"""
-        QLabel {{
-            color: {PyFlameColors.TEXT_PRIMARY};
-            background-color: {PyFlameColors.BG_LABEL};
-            padding-left: 5px;
-            font: 14px 'Discreet'}}
-        QLabel:disabled {{
-            color: {PyFlameColors.TEXT_SECONDARY}}}"""
 
     def __init__(
             self,
@@ -103,6 +79,8 @@ class PyFlameLabel(QtWidgets.QLabel):
         """
         super().__init__()
 
+        self.px = PyFlameScaler()
+
         # Validate parameters
         self._check_label_name(label_name)
         self._check_label_type(label_type)
@@ -114,14 +92,14 @@ class PyFlameLabel(QtWidgets.QLabel):
 
         # Stylesheet mapping for label types
         self._stylesheets = {
-            'normal': PyFlameLabel._STYLESHEET_NORMAL,
-            'underline': PyFlameLabel._STYLESHEET_UNDERLINE,
-            'background': PyFlameLabel._STYLESHEET_BACKGROUND
+            'normal': self._stylesheet_normal(),
+            'underline': self._stylesheet_underline(),
+            'background': self._stylesheet_background()
         }
 
         # Dimensions
-        self.setMinimumSize(label_width, self._MINIMUM_HEIGHT)
-        self.setMaximumHeight(self._MINIMUM_HEIGHT)
+        self.setMinimumSize(self.px(label_width), self.px(self._MINIMUM_HEIGHT))
+        self.setMaximumHeight(self.px(self._MINIMUM_HEIGHT))
 
         # Focus policy
         self.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -133,9 +111,44 @@ class PyFlameLabel(QtWidgets.QLabel):
         if label_type == 'underline':
             self.setAlignment(QtCore.Qt.AlignCenter)
 
+        # Start the text where a PyFlameLineEdit does, after its 1 pixel
+        # border and Qt's own 2 pixel margin. By default it follows the font.
+        if label_type == 'background':
+            self.setIndent(3)
+
         # Stylesheet
         self.setStyleSheet(
             self._stylesheets[label_type])
+
+    def _stylesheet_normal(self) -> str:
+        """Build the stylesheet of the normal type."""
+        return f"""
+            QLabel {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                font: {self.px(13)}px 'Discreet'}}
+            QLabel:disabled {{
+                color: {PyFlameColors.TEXT_SECONDARY}}}"""
+
+    def _stylesheet_underline(self) -> str:
+        """Build the stylesheet of the underline type."""
+        return f"""
+            QLabel {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                border-bottom: 1px inset {PyFlameColors.BORDER_LABEL};
+                font: {self.px(13)}px 'Discreet'}}
+            QLabel:disabled {{
+                color: {PyFlameColors.TEXT_SECONDARY}}}"""
+
+    def _stylesheet_background(self) -> str:
+        """Build the stylesheet of the background type."""
+        return f"""
+            QLabel {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_LABEL};
+                padding-left: {self.px(3)}px;
+                font: {self.px(13)}px 'Discreet'}}
+            QLabel:disabled {{
+                color: {PyFlameColors.TEXT_SECONDARY}}}"""
 
     def _check_label_name(self, label_name: str) -> None:
         """Validate label_name parameter.
