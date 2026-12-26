@@ -1,9 +1,9 @@
 """PyFlame Push Button Token Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlamePushButtonToken widget class for creating
@@ -17,10 +17,11 @@ Credits:
 
 from functools import partial
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from rename_shot_advance_pyflame_button_mixin import ButtonMixin
 from rename_shot_advance_pyflame_colors import PyFlameColors
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 
 
 class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
@@ -55,6 +56,9 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
             ...     line_edit, 'Insert', token_dict,
             ...     button_width=150, button_max_width=400)
     """
+
+    _ARROW_WIDTH = 9
+    _ARROW_MARGIN = 5
 
     # Type hints for instance attributes
     button_name: str
@@ -103,6 +107,8 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
                 or values are not strings.
         """
         super().__init__()
+
+        self.px = PyFlameScaler()
 
         if token_dict is None:
             token_dict = {}
@@ -180,17 +186,17 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
         The menu is created once here. populate_menu() refills it.
         """
         self.setText(self.button_name)
-        self.setMinimumHeight(28)
-        self.setMinimumWidth(self.button_width)
-        self.setMaximumWidth(self.button_max_width)
+        self.setMinimumHeight(self.px(28))
+        self.setMinimumWidth(self.px(self.button_width))
+        self.setMaximumWidth(self.px(self.button_max_width))
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet(f"""
             QPushButton {{
                 color: {PyFlameColors.TEXT_PRIMARY};
                 background-color: {PyFlameColors.BG_WIDGET};
                 border: none;
-                font: 14px "Discreet";
-                padding-left: 6px;
+                font: {self.px(13)}px "Discreet";
+                padding-left: {self.px(6)}px;
                 text-align: left}}
             QPushButton:hover {{
                 border: 1px solid {PyFlameColors.BORDER_HOVER}}}
@@ -201,7 +207,7 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
             QToolTip {{
                 color: {PyFlameColors.TEXT_TOOLTIP};
                 background-color: {PyFlameColors.BG_MEDIUM};
-                border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")
+                border: {self.px(10)}px solid {PyFlameColors.BG_MEDIUM}}}""")
 
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -210,7 +216,7 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
                 color: {PyFlameColors.TEXT_PRIMARY};
                 background-color: {PyFlameColors.BG_WIDGET};
                 border: none;
-                font: 14px "Discreet"}}
+                font: {self.px(13)}px "Discreet"}}
             QMenu::item:selected {{
                 color: {PyFlameColors.TEXT_SELECTED};
                 background-color: {PyFlameColors.BG_SELECTED}}}""")
@@ -267,3 +273,37 @@ class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
 
         for name, _token in items:
             self.token_menu.addAction(name, partial(self._insert_token, name))
+
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+        """Draw the button, then its arrow.
+
+        The arrow is painted so that it is centered and scaled as in Flame,
+        whichever Qt style is in use. The button is drawn as one without a
+        menu, to leave out Qt's own arrow. Hiding that one in the stylesheet
+        makes Qt ignore the padding of the text.
+
+        Args:
+            event: Paint event information from Qt.
+        """
+        option = QtWidgets.QStyleOptionButton()
+        self.initStyleOption(option)
+        option.features &= ~QtWidgets.QStyleOptionButton.HasMenu
+        painter = QtWidgets.QStylePainter(self)
+        painter.drawControl(QtWidgets.QStyle.CE_PushButton, option)
+
+        color = (
+            PyFlameColors.ARROW if self.isEnabled()
+            else PyFlameColors.TEXT_SECONDARY)
+        width = self.px(self._ARROW_WIDTH)
+        height = width / 2
+        left = self.width() - self.px(self._ARROW_MARGIN) - width
+        top = (self.height() - height) / 2
+
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setPen(QtCore.Qt.NoPen)
+        painter.setBrush(color.qcolor)
+        painter.drawPolygon(QtGui.QPolygonF([
+            QtCore.QPointF(left, top),
+            QtCore.QPointF(left + width, top),
+            QtCore.QPointF(left + width / 2, top + height),
+        ]))

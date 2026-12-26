@@ -26,15 +26,17 @@ because Flame loads every `rename_shot_advance*.py` from one folder.
 - Model, no Qt or Flame: `_model` (which segments, and their numbers), plus
   the token store below. Both are tested.
 - Token store: `_token`, `_token_store_input`, `_token_store_output` are
-  copies of the token-store library (`../token-store/`,
-  `release-v2.0.0` branch until it is released), with only their
+  copies of the token-store library (`../token-store/`), with only their
   imports renamed. Their tests are copied from it too. Fix them there first,
   then copy across.
 - Window: `_window_main` (`WindowMain`). It emits Qt signals; the controller
   connects them and pushes data in through properties.
 - Widgets: `_pyflame_*` are copies of the pyflame-lib-knhn library
-  (`../pyflame-lib-knhn/`, `master` branch), with only their imports renamed.
-  Fix them there first, then copy across.
+  (`../pyflame-lib-knhn/`), with only their imports renamed. Fix them there
+  first, then copy across.
+- Library copies come from each library's `master` branch. To check one,
+  apply the same import renames to the library file and `diff` it against
+  the copy; only an empty diff means it is current.
 
 ## How Flame handles shot names
 

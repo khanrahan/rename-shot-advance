@@ -1,9 +1,9 @@
 """PyFlame Window Message Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlameWindowMessage widget class for creating
@@ -21,6 +21,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from rename_shot_advance_pyflame_button import PyFlameButton
 from rename_shot_advance_pyflame_colors import PyFlameColors
 from rename_shot_advance_pyflame_label import PyFlameLabel
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 from rename_shot_advance_pyflame_window_mixin import WindowDragMixin, WindowMixin
 
 
@@ -110,6 +111,8 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         """
         super().__init__(parent)
 
+        self.px = PyFlameScaler()
+
         # Validate parameters
         self._check_message_title(message_title)
         self._check_message_type(message_type)
@@ -188,7 +191,7 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         self.main_label = PyFlameLabel(message_title, 'normal', label_width=500)
         self.main_label.setStyleSheet(f"""
             color: {PyFlameColors.TEXT_PRIMARY};
-            font: 18px 'Discreet'""")
+            font: {self.px(18)}px 'Discreet'""")
 
         # QTextEdit(message) always parses HTML. setText() detects it instead.
         self.message_text_edit = QtWidgets.QTextEdit()
@@ -196,7 +199,7 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         # Read only rather than disabled, so the scroll bar still works.
         self.message_text_edit.setReadOnly(True)
         self.message_text_edit.setFocusPolicy(QtCore.Qt.ClickFocus)
-        self.message_text_edit.setStyleSheet(WindowMixin.TEXT_EDIT_STYLESHEET)
+        self.message_text_edit.setStyleSheet(self._text_edit_stylesheet())
 
         # Create buttons based on message type
         if message_type in ('confirm', 'warning'):
@@ -222,7 +225,7 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
             Setting WindowModality to ApplicationModal blocks all interaction
             with Flame until the dialog is closed.
         """
-        self.setFixedSize(500, 330)
+        self.setFixedSize(self.px(500), self.px(330))
         self.setStyleSheet(f"""
             background-color: {PyFlameColors.BG_DARKER}""")
         self.setWindowFlags(
@@ -242,9 +245,9 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
                 to the layout.
         """
         self.grid.addWidget(self.main_label, 0, 0)
-        self.grid.setRowMinimumHeight(1, 30)
+        self.grid.setRowMinimumHeight(1, self.px(30))
         self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
-        self.grid.setRowMinimumHeight(9, 30)
+        self.grid.setRowMinimumHeight(9, self.px(30))
 
         if message_type in ('confirm', 'warning'):
             self.grid.addWidget(self.cancel_button, 10, 5)
@@ -252,7 +255,7 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         else:
             self.grid.addWidget(self.ok_button, 10, 6)
 
-        self.grid.setRowMinimumHeight(11, 30)
+        self.grid.setRowMinimumHeight(11, self.px(30))
         self.setLayout(self.grid)
 
     def _check_message_title(self, message_title: str) -> None:
@@ -315,9 +318,9 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
         line_color = self._side_bar_colors[self.message_type]
 
-        painter.setPen(QtGui.QPen(line_color, 6, QtCore.Qt.SolidLine))
-        painter.drawLine(0, 0, 0, 330)
+        painter.setPen(QtGui.QPen(line_color, self.px(6), QtCore.Qt.SolidLine))
+        painter.drawLine(0, 0, 0, self.px(330))
 
         painter.setPen(QtGui.QPen(
             PyFlameColors.BG_MEDIUM.qcolor, .5, QtCore.Qt.SolidLine))
-        painter.drawLine(0, 40, 500, 40)
+        painter.drawLine(0, self.px(40), self.px(500), self.px(40))

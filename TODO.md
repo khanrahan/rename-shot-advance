@@ -18,7 +18,3 @@
   source or its start frame), `<event number>` (always `0000` so far), `<depth>`
   (how float is written), `<source version name>`, `<source version>`,
   `<workstation>` and `<application>`.
-
-## Later
-
-- Add `screenshot.png` for the README.

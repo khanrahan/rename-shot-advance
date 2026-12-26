@@ -1,9 +1,9 @@
 """PyFlame Line Edit Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlameLineEdit widget class for creating
@@ -19,6 +19,7 @@ Credits:
 from PySide6 import QtCore, QtWidgets
 
 from rename_shot_advance_pyflame_colors import PyFlameColors
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 
 
 class PyFlameLineEdit(QtWidgets.QLineEdit):
@@ -44,27 +45,6 @@ class PyFlameLineEdit(QtWidgets.QLineEdit):
     _DEFAULT_MAX_WIDTH = 2000
     _DEFAULT_WIDTH = 150
     _MINIMUM_HEIGHT = 28
-    _STYLESHEET = f"""
-        QLineEdit {{
-            color: {PyFlameColors.TEXT_PRIMARY};
-            background-color: {PyFlameColors.BG_WIDGET_LIGHT};
-            selection-color: {PyFlameColors.SELECTION_TEXT};
-            selection-background-color: {PyFlameColors.SELECTION_BG};
-            border: 1px solid {PyFlameColors.BG_WIDGET_LIGHT};
-            padding-left: 5px;
-            font: 14px 'Discreet'}}
-        QLineEdit:focus {{
-            background-color: {PyFlameColors.BG_LINEEDIT_FOCUS}}}
-        QLineEdit:hover {{
-            border: 1px solid {PyFlameColors.BORDER_HOVER}}}
-        QLineEdit:disabled {{
-            color: {PyFlameColors.TEXT_SECONDARY};
-            background-color: {PyFlameColors.BG_DISABLED};
-            border: 1px solid {PyFlameColors.BG_DISABLED}}}
-        QToolTip {{
-            color: {PyFlameColors.TEXT_TOOLTIP};
-            background-color: {PyFlameColors.BG_MEDIUM};
-            border: none}}"""
 
     def _check_text(self, text: str) -> None:
         """Validate text parameter.
@@ -158,6 +138,8 @@ class PyFlameLineEdit(QtWidgets.QLineEdit):
         """
         super().__init__()
 
+        self.px = PyFlameScaler()
+
         # Use default values if not provided
         if width is None:
             width = PyFlameLineEdit._DEFAULT_WIDTH
@@ -171,9 +153,9 @@ class PyFlameLineEdit(QtWidgets.QLineEdit):
         self._check_width_constraints(width, max_width)
 
         # Dimensions
-        self.setMinimumHeight(self._MINIMUM_HEIGHT)
-        self.setMinimumWidth(width)
-        self.setMaximumWidth(max_width)
+        self.setMinimumHeight(self.px(self._MINIMUM_HEIGHT))
+        self.setMinimumWidth(self.px(width))
+        self.setMaximumWidth(self.px(max_width))
 
         # Focus policy
         self.setFocusPolicy(QtCore.Qt.StrongFocus)
@@ -182,4 +164,29 @@ class PyFlameLineEdit(QtWidgets.QLineEdit):
         self.setText(text)
 
         # Stylesheet
-        self.setStyleSheet(self._STYLESHEET)
+        self.setStyleSheet(self._stylesheet())
+
+    def _stylesheet(self) -> str:
+        """Build the stylesheet of the line edit."""
+        return f"""
+            QLineEdit {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET_LIGHT};
+                selection-color: {PyFlameColors.SELECTION_TEXT};
+                selection-background-color: {PyFlameColors.SELECTION_BG};
+                border: 1px solid {PyFlameColors.BG_WIDGET_LIGHT};
+                padding-left: {self.px(3)}px;
+                font: {self.px(13)}px 'Discreet'}}
+            QLineEdit:focus {{
+                color: {PyFlameColors.TEXT_LINEEDIT_FOCUS};
+                background-color: {PyFlameColors.BG_LINEEDIT_FOCUS}}}
+            QLineEdit:hover {{
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
+            QLineEdit:disabled {{
+                color: {PyFlameColors.TEXT_SECONDARY};
+                background-color: {PyFlameColors.BG_DISABLED};
+                border: 1px solid {PyFlameColors.BG_DISABLED}}}
+            QToolTip {{
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: none}}"""

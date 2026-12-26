@@ -1,9 +1,9 @@
 """PyFlame Push Button Widget Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the PyFlamePushButton widget class for creating
@@ -15,10 +15,11 @@ Credits:
     about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from rename_shot_advance_pyflame_button_mixin import ButtonMixin
 from rename_shot_advance_pyflame_colors import PyFlameColors
+from rename_shot_advance_pyflame_scaler import PyFlameScaler
 
 
 class PyFlamePushButton(ButtonMixin, QtWidgets.QPushButton):
@@ -41,6 +42,8 @@ class PyFlamePushButton(ButtonMixin, QtWidgets.QPushButton):
             >>> button = PyFlamePushButton(
             ...     'Toggle', False, button_width=200, button_max_width=300)
     """
+
+    _STRIPE_WIDTH = 9
 
     # Type hints for instance attributes
     button_width: int
@@ -73,6 +76,8 @@ class PyFlamePushButton(ButtonMixin, QtWidgets.QPushButton):
                 are non-positive, or button_max_width < button_width.
         """
         super().__init__()
+
+        self.px = PyFlameScaler()
 
         # Validate parameters
         self._check_name(name)
@@ -140,60 +145,55 @@ class PyFlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         self.setFocusPolicy(QtCore.Qt.NoFocus)
 
         # Set button dimensions
-        self.setMinimumSize(QtCore.QSize(button_width, 28))
-        self.setMaximumSize(QtCore.QSize(button_max_width, 28))
+        self.setMinimumSize(self.px(button_width), self.px(28))
+        self.setMaximumSize(self.px(button_max_width), self.px(28))
 
         # Apply stylesheet
         self.setStyleSheet(f"""
             QPushButton {{
                 color: {PyFlameColors.TEXT_PRIMARY};
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_DARK},
-                    stop: .94 {PyFlameColors.BORDER_ACCENT});
+                background-color: {PyFlameColors.BG_DARK};
+                border: 1px solid {PyFlameColors.BG_DARK};
                 text-align: left;
-                border-top: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_DARK},
-                    stop: .94 {PyFlameColors.BORDER_ACCENT});
-                border-bottom: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_DARK},
-                    stop: .94 {PyFlameColors.BORDER_ACCENT});
-                border-left: 1px solid {PyFlameColors.BG_DARK};
-                border-right: 1px solid {PyFlameColors.BORDER_ACCENT};
-                padding-left: 5px;
-                font: 14px 'Discreet'}}
+                padding-left: {self.px(5)}px;
+                font: {self.px(13)}px 'Discreet'}}
             QPushButton:checked {{
                 color: {PyFlameColors.TEXT_SELECTED};
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_MEDIUM},
-                    stop: .94 {PyFlameColors.BORDER_CHECKED});
-                text-align: left;
-                border-top: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_MEDIUM},
-                    stop: .94 {PyFlameColors.BORDER_CHECKED});
-                border-bottom: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_MEDIUM},
-                    stop: .94 {PyFlameColors.BORDER_CHECKED});
-                border-left: 1px solid {PyFlameColors.BG_MEDIUM};
-                border-right: 1px solid {PyFlameColors.BORDER_CHECKED};
-                padding-left: 5px;
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: 1px solid {PyFlameColors.BG_MEDIUM};
                 font: italic}}
             QPushButton:hover {{
                 border: 1px solid {PyFlameColors.BORDER_HOVER}}}
             QPushButton:disabled {{
                 color: {PyFlameColors.TEXT_SECONDARY};
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {PyFlameColors.BG_DARK},
-                    stop: .94 {PyFlameColors.BG_DISABLED});
-                font: light;
-                border: none}}
+                background-color: {PyFlameColors.BG_DARK};
+                border: 1px solid {PyFlameColors.BG_DARK};
+                font: light}}
             QToolTip {{
                 color: {PyFlameColors.TEXT_TOOLTIP};
                 background-color: {PyFlameColors.BG_MEDIUM};
-                border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")
+                border: {self.px(10)}px solid {PyFlameColors.BG_MEDIUM}}}""")
+
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+        """Draw the button, then the stripe on its right edge.
+
+        The stripe has the same width on every button, as in Flame. It is
+        painted because a stylesheet gradient can only size it as a share of
+        the button's width.
+
+        Args:
+            event: Paint event information from Qt.
+        """
+        super().paintEvent(event)
+        if not self.isEnabled():
+            color = PyFlameColors.BG_DISABLED
+        elif self.isChecked():
+            color = PyFlameColors.BORDER_CHECKED
+        else:
+            color = PyFlameColors.BORDER_ACCENT
+
+        # Leave the outline visible when the mouse is over the button
+        outline = 1 if self.isEnabled() and self.underMouse() else 0
+        rect = self.rect().adjusted(0, outline, -outline, -outline)
+        rect.setLeft(self.width() - self.px(self._STRIPE_WIDTH))
+        QtGui.QPainter(self).fillRect(rect, color.qcolor)

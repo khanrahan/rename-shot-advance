@@ -1,9 +1,9 @@
 """PyFlame Colors Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides centralized color constants for PyFlame UI styling.
@@ -67,7 +67,9 @@ class PyFlameColors:
     TEXT_TOOLTIP = PyFlameColor(170, 170, 170)  # Tooltip text
     TEXT_ALTERNATE = PyFlameColor(137, 137, 137)  # Alternate text color
     TEXT_PRESSED = PyFlameColor(187, 187, 187)  # Pressed state text
+    TEXT_LINEEDIT_FOCUS = PyFlameColor(220, 220, 220)  # LineEdit text while typing
     TEXT_TABLE_HEADER = PyFlameColor(177, 177, 177)  # Table header text
+    ARROW = PyFlameColor(170, 170, 170)  # Down arrow of the token button
 
     # Background colors
     BG_DARK = PyFlameColor(58, 58, 58)  # Dark background

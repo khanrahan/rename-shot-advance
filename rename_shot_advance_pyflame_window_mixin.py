@@ -1,9 +1,9 @@
 """Window Mixin Module.
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 12.14.26
+Update Date: 12.26.26
 
 Description:
     This module provides the WindowMixin class for centering windows on the
@@ -24,17 +24,6 @@ class WindowMixin:
     classes.
     """
 
-    TEXT_EDIT_STYLESHEET = f"""
-            QTextEdit {{
-                color: {PyFlameColors.TEXT_PRIMARY};
-                background-color: {PyFlameColors.BG_DARKER};
-                selection-color: {PyFlameColors.TEXT_BRIGHT};
-                selection-background-color: {PyFlameColors.BG_DARKER};
-                border: none;
-                padding-left: 20px;
-                padding-right: 20px;
-                font: 12px 'Discreet'}}"""
-
     _FLAME_MAIN_WINDOW_NAME = 'CF Main Window'
     _TITLE_BAR_HEIGHT = 28
 
@@ -53,6 +42,22 @@ class WindowMixin:
             if widget.objectName() == WindowMixin._FLAME_MAIN_WINDOW_NAME:
                 return widget
         return None
+
+    def _text_edit_stylesheet(self) -> str:
+        """Build the stylesheet of the text in a message or progress window.
+
+        The window using this needs a PyFlameScaler as its px attribute.
+        """
+        return f"""
+            QTextEdit {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_DARKER};
+                selection-color: {PyFlameColors.TEXT_BRIGHT};
+                selection-background-color: {PyFlameColors.BG_DARKER};
+                border: none;
+                padding-left: {self.px(20)}px;
+                padding-right: {self.px(20)}px;
+                font: {self.px(12)}px 'Discreet'}}"""
 
     def _center_window(self) -> None:
         """Center the window on the primary screen.
