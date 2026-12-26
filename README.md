@@ -63,17 +63,6 @@ The Add Token menu has the same tokens as Rename Shot in Flame, plus `Hour (12hr
 - `Application Major Version`
 - `Application Full Version`
 
-### Custom Index
-`<index>` numbers the segments being renamed, one track at a time from the bottom track up and left to right. It takes optional padding, start and step. The menu adds `<index##@1+1>`, as Flame does.
-|Token|Result|
-|---|---|
-|`<index>`|1, 2, 3|
-|`<index##@1+1>`|01, 02, 03|
-|`<index###>`|001, 002, 003|
-|`<index###@10+10>`|010, 020, 030|
-
-The numbers stay as they were when renaming, even with Dynamic on. The same goes for `Hour (12hr)`, `am/pm` and `AM/PM`.
-
 ## Compatibility
 |Script Version|Flame Version|
 |---|---|
