@@ -8,7 +8,7 @@ Flame Version: 2025
 URL: http://github.com/khanrahan/rename-shot-advance
 
 Creation Date: 12.24.26
-Update Date: 12.24.26
+Update Date: 12.26.26
 
 Description:
 
